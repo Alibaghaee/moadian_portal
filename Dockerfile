@@ -98,28 +98,31 @@ RUN set -eux; \
     docker-php-ext-install gd; \
     php -r 'var_dump(gd_info());'
 
-RUN curl -sL https://deb.nodesource.com/setup_12.x | bash -
-RUN apt-get install -y nodejs
+#RUN curl -sL https://deb.nodesource.com/setup_12.x | bash -
+#RUN apt-get install -y nodejs
 
 
 RUN apt-get update && apt-get install -y zip unzip git curl libnss3 libatk1.0-0 \
     libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 \
-    libpango1.0.0 libcairo2 libasound2 libxfixes3 libatk-bridge2.0.0 \
+    libpango-1.0-0 libcairo2 libasound2 libxfixes3 libatk-bridge2.0.0 \
     zlib1g-dev libpng-dev libjpeg-dev libfreetype6-dev npm
 
-RUN curl -sL https://deb.nodesource.com/setup_14.x | bash
-RUN apt-get install -yq nodejs build-essential
-
-RUN npm install -g npm
+#RUN curl -sL https://deb.nodesource.com/setup_14.x | bash
+#RUN apt-get install -yq nodejs build-essential
+#
+#RUN npm install -g npm
 
 RUN docker-php-ext-install sockets exif gd
+
+
 
 RUN docker-php-ext-configure pcntl --enable-pcntl \
   && docker-php-ext-install pcntl;
 # Get latest Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-RUN docker-php-ext-install redis
+RUN pecl install redis \
+    && docker-php-ext-enable redis
 
 
 # Create system user to run Composer and Artisan Commands
